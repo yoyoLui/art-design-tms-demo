@@ -1,0 +1,215 @@
+已按“只分析，不改代码”阅读项目结构。结论如下：
+
+  1. 技术栈
+
+  这是一个前端管理后台项目，核心技术栈是：
+
+  - Vue 3
+  - TypeScript
+  - Vite
+  - Vue Router 4
+  - Pinia
+  - Element Plus
+  - Axios
+  - SCSS / Sass
+  - Tailwind CSS 4
+  - Vue I18n
+  - ECharts
+  - pnpm
+
+  构建入口是 package.json，Vite 配置在 vite.config.ts。
+
+  2. 页面文件应该放在哪里
+
+  业务页面放在：
+
+  src/views
+
+  路由中的 component: '/system/user' 会映射到：
+
+  src/views/system/user/index.vue
+
+  或者：
+
+  src/views/system/user.vue
+
+  这个映射逻辑在 src/router/core/ComponentLoader.ts。
+
+  3. 路由在哪里配置
+
+  路由分两类：
+
+  - 静态路由：登录、注册、异常页、iframe 外层等，在 src/router/routes/staticRoutes.ts
+  - 动态业务路由：后台菜单页面，在 src/router/modules
+
+  动态路由统一从 src/router/modules/index.ts 汇总，再进入 src/router/routes/asyncRoutes.ts。
+
+  4. 菜单在哪里配置
+
+  当前 .env 里是：
+
+  VITE_ACCESS_MODE = frontend
+
+  所以当前是前端菜单模式。菜单来自动态路由配置，也就是：
+
+  src/router/modules
+
+  例如：
+
+  - src/router/modules/dashboard.ts
+  - src/router/modules/system.ts
+  - src/router/modules/examples.ts
+
+  如果切换成 VITE_ACCESS_MODE = backend，菜单会从接口获取：
+
+  GET /api/v3/system/menus
+
+  对应函数在 src/api/system-manage.ts。
+
+  5. Layout 布局在哪里
+
+  主 Layout 在：
+
+  src/views/index/index.vue
+
+  它包含：
+
+  - ArtSidebarMenu：侧边菜单
+  - ArtHeaderBar：顶部栏
+  - ArtPageContent：页面内容区
+  - ArtGlobalComponent：全局组件
+
+  布局相关核心组件在：
+
+  src/components/core/layouts
+
+  页面渲染出口是：
+
+  src/components/core/layouts/art-page-content/index.vue
+
+  6. 请求接口封装在哪里
+
+  Axios 封装在：
+
+  src/utils/http/index.ts
+
+  业务 API 文件放在：
+
+  src/api
+
+  当前已有：
+
+  - src/api/auth.ts
+  - src/api/system-manage.ts
+
+  开发环境接口代理在 vite.config.ts，代理 /api 到 .env.development 里的 VITE_API_PROXY_URL。
+
+  7. Mock 数据在哪里
+
+  本地 mock 或临时数据在：
+
+  src/mock
+
+  当前包括：
+
+  - src/mock/temp/articleList.ts
+  - src/mock/temp/commentList.ts
+  - src/mock/temp/commentDetail.ts
+  - src/mock/temp/formData.ts
+  - src/mock/upgrade/changeLog.ts
+  - src/mock/json/chinaMap.json
+
+  另外当前接口代理指向 Apifox Mock：
+
+  .env.development 里的 VITE_API_PROXY_URL = https://m1.apifoxmock.com/...
+
+  8. 如何新增一个业务页面
+
+  典型流程：
+
+  1. 在 src/views 下新建页面，例如：
+
+  src/views/warehouse/inbound/index.vue
+
+  2. 在 src/router/modules 下新增模块，例如：
+
+  src/router/modules/warehouse.ts
+
+  3. 配置路由：
+
+  export const warehouseRoutes = {
+    path: '/warehouse',
+    name: 'Warehouse',
+    component: '/index/index',
+    meta: {
+      title: '仓储管理',
+      icon: 'ri:archive-line'
+    },
+    children: [
+      {
+        path: 'inbound',
+        name: 'WarehouseInbound',
+        component: '/warehouse/inbound',
+        meta: {
+          title: '入库管理',
+          icon: 'ri:download-2-line',
+          keepAlive: true
+        }
+      }
+    ]
+  }
+
+  4. 在 src/router/modules/index.ts 引入并加入 routeModules。
+  5. 如果使用国际化 title，则还要补充 src/locales/langs 下对应语言包；如果直接写中文 title，菜单也能显示，但不利于多语
+     言。
+  6. 如何新增一个菜单
+
+  当前前端模式下，新增菜单就是新增动态路由配置。
+
+  位置：
+
+  src/router/modules
+
+  关键字段：
+
+  - path：访问路径
+  - name：路由名称，保持唯一
+  - component：页面路径，映射到 src/views
+  - meta.title：菜单标题
+  - meta.icon：菜单图标
+  - meta.roles：角色权限，可选
+  - meta.keepAlive：是否缓存页面
+  - meta.isHide：是否隐藏菜单
+  - meta.isHideTab：是否隐藏标签页
+
+  一级菜单通常使用：
+
+  component: '/index/index'
+
+  子页面使用：
+
+  component: '/业务目录/页面目录'
+
+  10. 哪些 demo 页面可以保留，哪些可以先不管
+
+  建议保留这些作为开发参考：
+
+  - dashboard：首页、数据卡片、图表布局参考
+  - examples/forms、examples/form/search-bar：表单和查询栏参考
+  - examples/permission：角色权限、按钮权限参考
+  - exception：403、404、500 异常页建议保留
+  - auth：登录、注册、找回密码建议保留或后续改造成业务登录
+
+  可以先不管或后续清理：
+
+  - article：内容文章类 demo，物流系统通常不是核心
+  - widgets：组件展示集合，开发时可参考，但业务上线不一定需要
+  - template：模板展示类页面，可暂时保留参考
+  - result：成功/失败结果页，除非业务流程需要
+  - safeguard：维护、网络错误等兜底页，可后期决定
+  - change：更新日志/版本变化类页面，业务系统初期可不关注
+  - outside：iframe 外链页面，除非要嵌入外部系统
+  - examples/socket-chat：WebSocket 聊天示例，物流系统初期一般不用
+
+  核心判断：现在做物流业务页面，优先关注 src/views、src/router/modules、src/api、src/utils/http、src/mock、src/
+  components/core/layouts 这几块即可。
