@@ -287,6 +287,11 @@
         "pageVisibility": "超级管理员可见"
       }
     },
+    "transport": {
+      "title": "运输业务",
+      "waybill": "运单管理",
+      "smartDispatch": "智能调度"
+    },
     "system": {
       "title": "系统管理",
       "user": "用户管理",

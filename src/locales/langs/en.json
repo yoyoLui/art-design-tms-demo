@@ -287,6 +287,11 @@
         "pageVisibility": "Super Admin Visibility"
       }
     },
+    "transport": {
+      "title": "Transport",
+      "waybill": "Waybill Management",
+      "smartDispatch": "Smart Dispatch"
+    },
     "system": {
       "title": "System Settings",
       "user": "User Manage",
